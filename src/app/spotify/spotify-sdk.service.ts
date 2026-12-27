@@ -31,6 +31,7 @@ export function sdkTrackToTrack(state: SdkState): Track | null {
     previewUrl: null,
     source: 'spotify',
     uri: t.uri,
+    artistIds: t.artists.map((a) => a.uri.split(':').pop() ?? '').filter(Boolean),
   };
 }
 

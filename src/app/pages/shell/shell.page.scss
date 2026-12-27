@@ -6,9 +6,14 @@
   grid-template-rows: 1fr auto;
   grid-template-areas: 'sidebar content' 'player player';
   height: 100dvh;
-  background: var(--bg);
   color: var(--text);
+  position: relative;
 }
+
+/* Fondo personalizado (imagen o degradado) detrás de toda la app */
+.app-bg { position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
+.app-bg-img { position: absolute; inset: -40px; transition: background 0.6s; }
+.app-bg-dim { position: absolute; inset: 0; background: var(--bg); transition: opacity 0.4s; }
 
 .sidebar {
   grid-area: sidebar;
@@ -24,7 +29,7 @@
 
 .brand { display: flex; align-items: center; gap: 10px; color: var(--text); text-decoration: none; font-size: 1.2rem; padding: 4px 8px; }
 .brand strong { color: var(--accent); }
-.logo { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 10px; background: var(--accent); color: #000; font-size: 1.2rem; }
+.logo { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 10px; background: var(--accent); color: var(--on-accent); font-size: 1.2rem; transition: background 0.4s; }
 
 .nav { display: grid; gap: 2px; }
 .nav a {
@@ -35,19 +40,32 @@
 .nav a:hover { color: var(--text); }
 .nav a.active { color: var(--text); background: var(--surface-2); }
 .sp { width: 1.3rem; height: 1.3rem; }
-.badge { margin-left: auto; font-size: 0.72rem; padding: 1px 8px; border-radius: 999px; background: var(--accent); color: #000; }
+.badge { margin-left: auto; font-size: 0.72rem; padding: 1px 8px; border-radius: 999px; background: var(--accent); color: var(--on-accent); }
 
 .library { display: flex; flex-direction: column; gap: 8px; min-height: 0; flex: 1; }
+.lib-head { display: flex; align-items: center; justify-content: space-between; padding-right: 4px; }
+.new { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; border: 0; background: none; color: var(--muted); font-size: 1.2rem; cursor: pointer; }
+.new:hover { color: var(--text); background: var(--surface-2); }
+.empty-lists { display: flex; align-items: center; gap: 8px; margin: 0 4px; padding: 12px; border-radius: 10px; border: 1px dashed var(--border); background: none; color: var(--muted); font: inherit; font-size: 0.88rem; cursor: pointer; }
+.empty-lists:hover { color: var(--text); border-color: var(--accent); }
 .label { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); padding: 0 12px; }
 .playlists { display: grid; gap: 2px; overflow-y: auto; }
 .pl { display: grid; grid-template-columns: 40px 1fr; align-items: center; gap: 10px; padding: 6px 8px; border-radius: 8px; color: var(--muted); text-decoration: none; font-size: 0.88rem; }
 .pl:hover, .pl.active { background: var(--surface-2); color: var(--text); }
 .pl-cover { width: 40px; --cover-radius: 6px; }
-.pl-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pl-name { display: grid; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pl-name small { color: var(--muted); font-size: 0.75rem; }
 .liked { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 6px; background: linear-gradient(135deg, #4c1d95, #a5b4fc); color: #fff; }
 .muted { color: var(--muted); font-size: 0.85rem; padding: 0 12px; }
 
-.settings { margin-top: auto; padding-top: 12px; border-top: 1px solid var(--border); }
+.me { display: grid; grid-template-columns: 40px 1fr auto; align-items: center; gap: 10px; margin-top: auto; padding: 10px 8px; border-top: 1px solid var(--border); border-radius: 12px; color: var(--muted); text-decoration: none; }
+.me:hover, .me.active { background: var(--surface-2); color: var(--text); }
+.me-photo { width: 40px; }
+.me-text { display: grid; min-width: 0; }
+.me-text strong { color: var(--text); font-size: 0.92rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.me-text small { font-size: 0.78rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.me ion-icon { font-size: 1.2rem; }
+.sidebar, .content, .player, .tabs { position: relative; z-index: 1; }
 
 .content { grid-area: content; overflow-y: auto; min-width: 0; min-height: 0; background: var(--content-bg); }
 

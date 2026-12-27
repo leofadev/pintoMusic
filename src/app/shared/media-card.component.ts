@@ -33,7 +33,7 @@ import { CoverComponent } from './cover.component';
     .subtitle { color: var(--muted); font-size: 0.82rem; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
     .play {
       position: absolute; right: 8px; bottom: 8px; width: 46px; height: 46px; border: 0; border-radius: 50%;
-      display: grid; place-items: center; background: var(--accent); color: #000; font-size: 1.3rem; cursor: pointer;
+      display: grid; place-items: center; background: var(--accent); color: var(--on-accent); font-size: 1.3rem; cursor: pointer;
       box-shadow: 0 8px 18px -6px rgb(0 0 0 / 0.6); opacity: 0; transform: translateY(8px); transition: opacity 0.25s, transform 0.25s;
     }
     .card:hover .play, .card:focus-within .play { opacity: 1; transform: none; }

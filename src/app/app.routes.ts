@@ -33,7 +33,10 @@ export const routes: Routes = [
         title: 'Playlist · Pinto Music',
         loadComponent: () => import('./pages/spotify/spotify-playlist.page').then((m) => m.SpotifyPlaylistPage),
       },
-      { path: 'ajustes', title: 'Ajustes · Pinto Music', loadComponent: () => import('./pages/settings/settings.page').then((m) => m.SettingsPage) },
+      { path: 'biblioteca', title: 'Tu biblioteca · Pinto Music', loadComponent: () => import('./pages/library/library.page').then((m) => m.LibraryPage) },
+      { path: 'lista/:id', title: 'Tu lista · Pinto Music', loadComponent: () => import('./pages/list/list.page').then((m) => m.ListPage) },
+      { path: 'configuracion', title: 'Configuración · Pinto Music', loadComponent: () => import('./pages/settings/settings.page').then((m) => m.SettingsPage) },
+      { path: 'ajustes', redirectTo: 'configuracion' },
     ],
   },
   // Rutas antiguas, por si alguien guardó el enlace

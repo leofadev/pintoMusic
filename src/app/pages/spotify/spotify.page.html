@@ -47,8 +47,8 @@
           <ion-icon name="heart" />
           <strong>Canciones que te gustan</strong>
         </a>
-        @for (p of library.playlists(); track p.id) {
-          <app-media-card [title]="p.name" [subtitle]="'De ' + (p.owner?.display_name ?? 'Spotify')" [image]="pickImage(p.images)"
+        @for (p of library.view(); track p.id) {
+          <app-media-card [title]="p.name" [subtitle]="'De ' + (p.owner?.display_name ?? 'Spotify')" [image]="p.image"
             [link]="['playlist', p.id]" [playable]="true" (play)="playPlaylist(p.uri)" />
         }
         @if (library.loading()) {

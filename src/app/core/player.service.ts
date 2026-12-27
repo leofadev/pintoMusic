@@ -41,7 +41,11 @@ export class PlayerService {
   readonly current = computed<Track | null>(() => {
     if (this.mode() === 'spotify') {
       const state = this.sdk.state();
-      return state ? sdkTrackToTrack(state) : null;
+      const playing = state ? sdkTrackToTrack(state) : null;
+      if (!playing) return null;
+      // Completa con los datos de la lista (ids de artista y álbum) si la canción viene de ella
+      const known = this.queue().find((t) => t.uri === playing.uri);
+      return known ? { ...known, ...playing, artistIds: playing.artistIds?.length ? playing.artistIds : known.artistIds } : playing;
     }
     return this.queue()[this.index()] ?? null;
   });
@@ -131,6 +135,16 @@ export class PlayerService {
     } finally {
       this.loading.set(false);
     }
+  }
+
+  /** Lista con canciones del catálogo y de Spotify: reproduce las del mismo origen que la elegida */
+  playMixed(tracks: Track[], start: number): void {
+    const chosen = tracks[start];
+    if (!chosen) return;
+    const same = tracks.filter((t) => t.source === chosen.source);
+    const index = same.indexOf(chosen);
+    if (chosen.source === 'spotify') void this.playSpotify(same, index);
+    else this.playQueue(same, index);
   }
 
   isCurrent(track: Track): boolean {

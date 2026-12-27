@@ -1,23 +1,10 @@
 <div class="page">
   <header class="hero">
     <h1>{{ title() }}</h1>
-    <p class="lead">Escucha las muestras del catálogo o conecta tu Spotify para oír tus playlists completas.</p>
+    <p class="lead">{{ subtitle() }}</p>
   </header>
 
-  @if (spotifyAuth.connected() && topPlaylists().length) {
-    <section class="section">
-      <div class="section-head">
-        <h2>Tus playlists de Spotify</h2>
-        <a routerLink="/app/spotify" class="more">Ver todas</a>
-      </div>
-      <div class="grid">
-        @for (p of topPlaylists(); track p.id) {
-          <app-media-card [title]="p.name" [subtitle]="p.owner?.display_name" [image]="pickImage(p.images)"
-            [link]="['/app/spotify/playlist', p.id]" [playable]="true" (play)="playPlaylist(p.uri)" />
-        }
-      </div>
-    </section>
-  } @else if (spotifyAuth.configured && !spotifyAuth.connected()) {
+  @if (spotifyAuth.configured && !spotifyAuth.connected()) {
     <a class="banner" routerLink="/app/spotify">
       <strong>Conecta tu Spotify</strong>
       <span>Reproduce tus playlists completas aquí mismo.</span>
@@ -25,39 +12,94 @@
   }
 
   @let c = catalog.value();
-  @if (catalog.isLoading()) {
-    <div class="grid" aria-busy="true">
-      @for (i of [1, 2, 3, 4, 5]; track i) { <div class="skeleton card-skeleton"></div> }
-    </div>
-  } @else if (catalog.error()) {
+  @for (section of sections(); track section) {
+    @switch (section) {
+      @case ('spotify-playlists') {
+        @if (spotifyAuth.connected()) {
+          <section class="section">
+            <div class="section-head"><h2>Tus playlists de Spotify</h2><a routerLink="/app/biblioteca" class="more">Ver todas</a></div>
+            <div class="grid">
+              @for (p of topPlaylists(); track p.id) {
+                <app-media-card [title]="p.name" [subtitle]="p.owner?.display_name" [image]="p.image"
+                  [link]="['/app/spotify/playlist', p.id]" [playable]="true" (play)="playPlaylist(p.uri)" />
+              } @empty {
+                @if (library.loading()) {
+                  @for (i of [1, 2, 3, 4]; track i) { <div class="skeleton card-skeleton"></div> }
+                } @else {
+                  <p class="muted">No tienes playlists en Spotify todavía.</p>
+                }
+              }
+            </div>
+          </section>
+        }
+      }
+      @case ('my-lists') {
+        @if (playlists.lists().length) {
+          <section class="section">
+            <div class="section-head"><h2>Tus listas</h2><a routerLink="/app/biblioteca" class="more">Ver todas</a></div>
+            <div class="grid">
+              @for (l of playlists.lists(); track l.id) {
+                <app-media-card [title]="l.name" [subtitle]="l.tracks.length + ' canciones'" [image]="playlists.cover(l)"
+                  [link]="['/app/lista', l.id]" [playable]="l.tracks.length > 0" (play)="player.playMixed(l.tracks, 0)" />
+              }
+            </div>
+          </section>
+        }
+      }
+      @case ('albums') {
+        @if (c) {
+          <section class="section">
+            <div class="section-head"><h2>Álbumes</h2><span class="muted small">Catálogo de ejemplo</span></div>
+            <div class="grid">
+              @for (album of c.albums; track album.id) {
+                <app-media-card [title]="album.name" [subtitle]="album.releaseDate.slice(0, 4) + ' · ' + album.totalTracks + ' canciones'"
+                  [image]="album.image" [link]="['/app/album', album.id]" [playable]="true" (play)="playAlbum(album.id)" />
+              }
+            </div>
+          </section>
+        }
+      }
+      @case ('artists') {
+        @if (c) {
+          <section class="section">
+            <div class="section-head"><h2>Artistas</h2></div>
+            <div class="grid">
+              @for (artist of c.artists; track artist.id) {
+                <app-media-card [round]="true" [title]="artist.name" subtitle="Artista" [image]="artist.image"
+                  [link]="['/app/artista', artist.id]" [playable]="true" (play)="playArtist(artist.id)" />
+              }
+            </div>
+          </section>
+        }
+      }
+      @case ('tracks') {
+        @if (c) {
+          <section class="section">
+            <div class="section-head"><h2>Canciones</h2><span class="muted">Muestras de 30 segundos</span></div>
+            <app-track-list [tracks]="c.tracks" (play)="player.playQueue(c.tracks, $event)" />
+          </section>
+        }
+      }
+    }
+  }
+
+  @if (content.showCatalog()) {
+    @if (catalog.isLoading()) {
+      <div class="grid" aria-busy="true">
+        @for (i of [1, 2, 3, 4, 5]; track i) { <div class="skeleton card-skeleton"></div> }
+      </div>
+    } @else if (catalog.error()) {
+      <div class="state">
+        <p>No se pudo cargar el catálogo. Revisa tu conexión.</p>
+        <button type="button" class="btn" (click)="catalog.reload()">Reintentar</button>
+      </div>
+    }
+  }
+
+  @if (!sections().length) {
     <div class="state">
-      <p>No se pudo cargar el catálogo. Revisa tu conexión.</p>
-      <button type="button" class="btn" (click)="catalog.reload()">Reintentar</button>
+      <p>Ocultaste todas las secciones de Inicio.</p>
+      <a class="btn" routerLink="/app/configuracion" fragment="inicio">Elegir secciones</a>
     </div>
-  } @else if (c) {
-    <section class="section">
-      <div class="section-head"><h2>Álbumes</h2></div>
-      <div class="grid">
-        @for (album of c.albums; track album.id) {
-          <app-media-card [title]="album.name" [subtitle]="album.releaseDate.slice(0, 4) + ' · ' + album.totalTracks + ' canciones'"
-            [image]="album.image" [link]="['/app/album', album.id]" [playable]="true" (play)="playAlbum(album.id)" />
-        }
-      </div>
-    </section>
-
-    <section class="section">
-      <div class="section-head"><h2>Artistas</h2></div>
-      <div class="grid">
-        @for (artist of c.artists; track artist.id) {
-          <app-media-card class="round" [round]="true" [title]="artist.name" subtitle="Artista" [image]="artist.image"
-            [link]="['/app/artista', artist.id]" [playable]="true" (play)="playArtist(artist.id)" />
-        }
-      </div>
-    </section>
-
-    <section class="section">
-      <div class="section-head"><h2>Canciones</h2><span class="muted">Muestras de 30 segundos</span></div>
-      <app-track-list [tracks]="c.tracks" (play)="player.playQueue(c.tracks, $event)" />
-    </section>
   }
 </div>

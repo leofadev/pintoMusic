@@ -1,0 +1,231 @@
+@let st = s();
+<div class="page settings">
+  <header class="hero compact">
+    <h1>Configuración</h1>
+    <p class="lead">Todo se guarda en este navegador y se aplica al instante.</p>
+  </header>
+
+  <nav class="chips" aria-label="Secciones de configuración">
+    @for (n of nav; track n.id) { <a [routerLink]="[]" [fragment]="n.id">{{ n.label }}</a> }
+  </nav>
+
+  <!-- Perfil -->
+  <section class="card" id="perfil">
+    <h2><ion-icon name="person-outline" /> Perfil</h2>
+    <div class="profile">
+      <app-cover class="avatar round" [src]="profile.photo()" [name]="profile.name() || 'Tú'" />
+      <div class="profile-fields">
+        <app-image-picker label="Cambiar foto" [hasImage]="!!images.get(avatarKey)" [upload]="uploadAvatar"
+          (clear)="images.remove(avatarKey)" (error)="showError($event)" />
+        <label class="field"><span>Nombre</span>
+          <input [value]="st.profile.name" (input)="service.update('profile', { name: value($event) })" maxlength="40"
+            [placeholder]="library.profile()?.display_name ?? auth.user()?.name ?? 'Tu nombre'" />
+        </label>
+        <label class="field"><span>Frase</span>
+          <input [value]="st.profile.bio" (input)="service.update('profile', { bio: value($event) })" maxlength="80" placeholder="Ej.: Siempre con música" />
+        </label>
+      </div>
+    </div>
+  </section>
+
+  <!-- Apariencia -->
+  <section class="card" id="apariencia">
+    <h2><ion-icon name="color-palette" /> Apariencia</h2>
+    <div class="row">
+      <span class="label">Tema</span>
+      <div class="segmented" role="radiogroup" aria-label="Tema">
+        <button type="button" role="radio" [attr.aria-checked]="st.appearance.mode === 'dark'" (click)="setMode('dark')"><ion-icon name="moon" /> Oscuro</button>
+        <button type="button" role="radio" [attr.aria-checked]="st.appearance.mode === 'light'" (click)="setMode('light')"><ion-icon name="sunny" /> Claro</button>
+      </div>
+    </div>
+    <div class="row">
+      <span class="label">Color de acento</span>
+      <div class="swatches" role="radiogroup" aria-label="Color de acento">
+        @for (a of accents; track a.id) {
+          <button type="button" role="radio" class="dot" [style.background]="a.color" [attr.aria-checked]="st.appearance.accent === a.color"
+            [attr.aria-label]="a.label" [title]="a.label" (click)="setAccent(a.color)">
+            @if (st.appearance.accent === a.color) { <ion-icon name="checkmark" /> }
+          </button>
+        }
+        <label class="dot custom" [class.on]="isCustomAccent()" title="Color personalizado" [style.background]="isCustomAccent() ? st.appearance.accent : null">
+          <input type="color" [value]="st.appearance.accent" (input)="setAccent(value($event))" aria-label="Color personalizado" />
+          <ion-icon name="color-wand-outline" />
+        </label>
+      </div>
+    </div>
+    <div class="row">
+      <span class="label">Tamaño de portadas</span>
+      <div class="segmented" role="radiogroup" aria-label="Tamaño de portadas">
+        @for (c of coverSizes; track c.id) {
+          <button type="button" role="radio" [attr.aria-checked]="st.appearance.coverSize === c.id" (click)="setCoverSize(c.id)">{{ c.label }}</button>
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- Fondo -->
+  <section class="card" id="fondo">
+    <h2><ion-icon name="image-outline" /> Fondo</h2>
+    <div class="bg-grid">
+      <div class="bg-preview" [style.background]="backgroundPreview()" aria-hidden="true">
+        <span class="bg-dim" [style.opacity]="st.background.type === 'default' ? 0 : st.background.dim / 100"></span>
+        <span class="bg-sample">Aa</span>
+      </div>
+      <div class="bg-controls">
+        <div class="segmented" role="radiogroup" aria-label="Tipo de fondo">
+          <button type="button" role="radio" [attr.aria-checked]="st.background.type === 'default'" (click)="setBackgroundType('default')">Predeterminado</button>
+          <button type="button" role="radio" [attr.aria-checked]="st.background.type === 'gradient'" (click)="setBackgroundType('gradient')">Degradado</button>
+          <button type="button" role="radio" [attr.aria-checked]="st.background.type === 'image'" (click)="setBackgroundType('image')">Imagen</button>
+        </div>
+
+        @if (st.background.type === 'gradient') {
+          <div class="swatches gradients">
+            @for (g of gradients; track g.id) {
+              <button type="button" class="grad" [style.background]="'linear-gradient(135deg,' + g.colors[0] + ',' + g.colors[1] + ')'"
+                [attr.aria-label]="'Degradado ' + g.label" [title]="g.label" (click)="setGradient(g.colors)"></button>
+            }
+          </div>
+          <div class="inline">
+            <label class="color-field">Color 1 <input type="color" [value]="st.background.colors[0]" (input)="setGradientColor(0, value($event))" /></label>
+            <label class="color-field">Color 2 <input type="color" [value]="st.background.colors[1]" (input)="setGradientColor(1, value($event))" /></label>
+            <label class="range">Ángulo {{ st.background.angle }}°
+              <input type="range" min="0" max="360" step="5" [value]="st.background.angle" (input)="service.update('background', { angle: +value($event) })" />
+            </label>
+          </div>
+        }
+        @if (st.background.type === 'image') {
+          <app-image-picker label="Elegir imagen de fondo" [hasImage]="!!images.get(backgroundKey)" [upload]="uploadBackground"
+            (clear)="images.remove(backgroundKey); setBackgroundType('default')" (error)="showError($event)" />
+          <label class="range">Desenfoque {{ st.background.blur }} px
+            <input type="range" min="0" max="40" [value]="st.background.blur" (input)="service.update('background', { blur: +value($event) })" />
+          </label>
+        }
+        @if (st.background.type !== 'default') {
+          <label class="range">Oscurecer {{ st.background.dim }} %
+            <input type="range" min="0" max="90" step="5" [value]="st.background.dim" (input)="service.update('background', { dim: +value($event) })" />
+          </label>
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- Texto -->
+  <section class="card" id="texto">
+    <h2><ion-icon name="text-outline" /> Tipografía y tamaño</h2>
+    <div class="fonts" role="radiogroup" aria-label="Tipografía">
+      @for (f of fonts; track f.id) {
+        <button type="button" role="radio" class="font" [style.font-family]="f.stack" [attr.aria-checked]="st.appearance.font === f.id" (click)="setFont(f.id)">
+          <strong>Aa</strong><span>{{ f.label }}</span>
+        </button>
+      }
+    </div>
+    <label class="range">Tamaño del texto {{ (st.appearance.textScale * 100).toFixed(0) }} %
+      <input type="range" min="0.85" max="1.25" step="0.05" [value]="st.appearance.textScale" (input)="service.update('appearance', { textScale: +value($event) })" />
+    </label>
+  </section>
+
+  <!-- Inicio -->
+  <section class="card" id="inicio">
+    <h2><ion-icon name="home" /> Inicio</h2>
+    <label class="field"><span>Saludo</span>
+      <input [value]="st.home.greeting" (input)="service.update('home', { greeting: value($event) })" maxlength="60" placeholder="Automático según la hora (ej.: ¡Qué más, {nombre}!)" />
+      <small class="muted">Escribe {{ '{' }}nombre{{ '}' }} para incluir tu nombre. Vacío = según la hora.</small>
+    </label>
+    <span class="label">Secciones y orden</span>
+    <ol class="sections">
+      @for (sec of st.home.sections; track sec.id; let i = $index, last = $last) {
+        <li [class.off]="!sec.visible">
+          <label class="switch">
+            <input type="checkbox" [checked]="sec.visible" (change)="toggleSection(sec.id, checked($event))" />
+            <span>{{ sectionLabels[sec.id] }}</span>
+          </label>
+          <span class="order">
+            <button type="button" (click)="moveSection(i, i - 1)" [disabled]="i === 0" [attr.aria-label]="'Subir ' + sectionLabels[sec.id]"><ion-icon name="arrow-up" /></button>
+            <button type="button" (click)="moveSection(i, i + 1)" [disabled]="last" [attr.aria-label]="'Bajar ' + sectionLabels[sec.id]"><ion-icon name="arrow-down" /></button>
+          </span>
+        </li>
+      }
+    </ol>
+    <label class="switch">
+      <input type="checkbox" [checked]="st.catalog.showWithSpotify" (change)="service.update('catalog', { showWithSpotify: checked($event) })" />
+      <span>Mostrar el catálogo de ejemplo aunque tenga Spotify conectado</span>
+    </label>
+  </section>
+
+  <!-- Géneros -->
+  <section class="card" id="generos">
+    <h2><ion-icon name="musical-notes" /> Estilo según el género</h2>
+    <label class="switch">
+      <input type="checkbox" [checked]="st.genres.enabled" (change)="service.update('genres', { enabled: checked($event) })" />
+      <span>Cambiar el color y el fondo según el género de lo que suena</span>
+    </label>
+    <p class="muted small now">
+      @if (player.current(); as t) {
+        Sonando: <strong>{{ t.name }}</strong> →
+        @if (genre.family(); as f) { estilo <strong>{{ f.label }}</strong> } @else { sin género reconocido }
+      } @else {
+        Reproduce algo para ver qué estilo se aplica.
+      }
+    </p>
+    @if (st.genres.enabled) {
+      <div class="genres">
+        @for (f of families; track f.id) {
+          @let g = st.genres.styles[f.id];
+          <div class="genre" [class.off]="!g.enabled" [class.active]="genre.family()?.id === f.id">
+            <div class="genre-preview" [style.background]="images.get(genreImageKey(f.id)) ? 'url(' + images.get(genreImageKey(f.id)) + ') center / cover' : 'linear-gradient(135deg,' + g.colors[0] + ',' + g.colors[1] + ')'">
+              <span class="genre-accent" [style.background]="g.accent"></span>
+            </div>
+            <div class="genre-body">
+              <label class="switch"><input type="checkbox" [checked]="g.enabled" (change)="updateGenre(f.id, { enabled: checked($event) })" /><strong>{{ f.label }}</strong></label>
+              <div class="inline">
+                <label class="color-field">Acento <input type="color" [value]="g.accent" (input)="updateGenre(f.id, { accent: value($event) })" /></label>
+                <label class="color-field">Fondo <input type="color" [value]="g.colors[0]" (input)="setGenreColor(f.id, 0, value($event))" /></label>
+                <label class="color-field"><input type="color" [value]="g.colors[1]" (input)="setGenreColor(f.id, 1, value($event))" aria-label="Segundo color de fondo" /></label>
+              </div>
+              <div class="inline">
+                <app-image-picker label="Imagen" [hasImage]="!!images.get(genreImageKey(f.id))" [upload]="genreUploader(f.id)"
+                  (clear)="images.remove(genreImageKey(f.id))" (error)="showError($event)" />
+                <button type="button" class="link-btn" (click)="resetGenre(f.id)"><ion-icon name="refresh" /> Original</button>
+              </div>
+            </div>
+          </div>
+        }
+      </div>
+    }
+  </section>
+
+  <!-- Cuentas -->
+  <section class="card" id="cuentas">
+    <h2><ion-icon name="settings-outline" /> Cuentas</h2>
+    <div class="account">
+      <app-spotify-logo class="acc-logo" />
+      <div>
+        <strong>Spotify</strong>
+        <p class="muted small">{{ spotifyAuth.connected() ? 'Conectado como ' + (library.profile()?.display_name ?? '…') : 'Sin conectar' }}</p>
+      </div>
+      @if (spotifyAuth.connected()) {
+        <button type="button" class="btn ghost" (click)="library.disconnect()">Desconectar</button>
+      } @else {
+        <a class="btn" routerLink="/app/spotify">Conectar</a>
+      }
+    </div>
+    <div class="account">
+      <span class="acc-logo pm"><ion-icon name="musical-notes" /></span>
+      <div>
+        <strong>Cuenta Pinto Music</strong>
+        <p class="muted small">{{ auth.user() ? 'Sesión de ' + auth.user()!.email : 'Opcional: sincroniza los favoritos del catálogo' }}</p>
+      </div>
+      @if (auth.user()) {
+        <button type="button" class="btn ghost" (click)="auth.logout()">Cerrar sesión</button>
+      } @else {
+        <a class="btn ghost" routerLink="/login">Iniciar sesión</a>
+      }
+    </div>
+  </section>
+
+  <section class="card danger-zone">
+    <h2><ion-icon name="refresh" /> Restablecer</h2>
+    <p class="muted small">Vuelve a los valores originales de apariencia, fondo, texto, Inicio y géneros. Tus listas no se borran.</p>
+    <button type="button" class="btn ghost" (click)="resetAll()">Restablecer personalización</button>
+  </section>
+</div>

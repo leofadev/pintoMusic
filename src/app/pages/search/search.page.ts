@@ -1,5 +1,6 @@
 import { CUSTOM_ELEMENTS_SCHEMA, ChangeDetectionStrategy, Component, inject, resource, signal } from '@angular/core';
 import { CatalogService } from '../../core/catalog.service';
+import { ContentService } from '../../core/content.service';
 import { PlayerService } from '../../core/player.service';
 import { MediaCardComponent } from '../../shared/media-card.component';
 import { SpotifyLogoComponent } from '../../shared/spotify-logo.component';
@@ -22,9 +23,9 @@ import { SpotifyAuthService } from '../../spotify/spotify-auth.service';
       </label>
 
       @if (!query()) {
-        <p class="muted">Escribe para buscar en el catálogo{{ spotifyAuth.connected() ? ' y en todo Spotify' : '' }}.</p>
+        <p class="muted">{{ content.showCatalog() ? 'Escribe para buscar en el catálogo' + (spotifyAuth.connected() ? ' y en todo Spotify' : '') : 'Escribe para buscar en todo Spotify' }}.</p>
       } @else {
-        @if (results.value(); as r) {
+        @if (content.showCatalog() && results.value(); as r) {
           @if (!r.tracks.length && !r.artists.length && !r.albums.length) {
             <p class="muted">Sin resultados en el catálogo para "{{ query() }}".</p>
           }
@@ -81,13 +82,14 @@ export class SearchPage {
   private readonly catalog = inject(CatalogService);
   private readonly spotifyApi = inject(SpotifyApiService);
   readonly spotifyAuth = inject(SpotifyAuthService);
+  readonly content = inject(ContentService);
   readonly player = inject(PlayerService);
   readonly text = signal('');
   readonly query = signal('');
   private timer?: ReturnType<typeof setTimeout>;
 
   readonly results = resource({
-    params: () => this.query(),
+    params: () => (this.content.showCatalog() ? this.query() : undefined),
     loader: ({ params }) => this.catalog.search(params),
   });
 

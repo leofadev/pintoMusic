@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
-import { ThemeService } from './core/theme.service';
+import { AppearanceService } from './core/appearance.service';
 
 @Component({
   selector: 'app-root',
@@ -9,6 +9,6 @@ import { ThemeService } from './core/theme.service';
   template: `<router-outlet />`,
 })
 export class AppComponent {
-  // Aplica el tema guardado desde el arranque
-  private readonly theme = inject(ThemeService);
+  // Aplica la personalización guardada desde el arranque
+  private readonly appearance = inject(AppearanceService);
 }

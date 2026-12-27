@@ -14,7 +14,7 @@
   backdrop-filter: blur(22px); box-shadow: 0 30px 80px -30px rgb(0 0 0 / 0.7);
   animation: rise 0.6s ease-out both;
 }
-.logo { display: grid; place-items: center; width: 60px; height: 60px; border-radius: 18px; background: var(--accent); color: #000; font-size: 1.9rem; }
+.logo { display: grid; place-items: center; width: 60px; height: 60px; border-radius: 18px; background: var(--accent); color: var(--on-accent); font-size: 1.9rem; }
 h1 { margin: 0; font-size: clamp(2.2rem, 6vw, 3rem); letter-spacing: -0.03em; }
 h1 span { color: var(--accent); }
 .lead { margin: 0; color: var(--muted); font-size: 1.05rem; }

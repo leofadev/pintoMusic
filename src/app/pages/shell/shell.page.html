@@ -1,3 +1,11 @@
+@let bg = appearance.background();
+@if (bg) {
+  <div class="app-bg" aria-hidden="true">
+    <div class="app-bg-img" [style.background]="bg.css" [style.filter]="bg.blur ? 'blur(' + bg.blur + 'px)' : null"></div>
+    <div class="app-bg-dim" [style.opacity]="bg.dim / 100"></div>
+  </div>
+}
+
 <div class="shell">
   <aside class="sidebar" aria-label="Navegación">
     <a class="brand" routerLink="/app/inicio" aria-label="Pinto Music, inicio">
@@ -6,7 +14,7 @@
     </a>
 
     <nav class="nav">
-      @for (item of nav; track item.path) {
+      @for (item of nav(); track item.path) {
         <a [routerLink]="item.path" routerLinkActive="active" #rla="routerLinkActive" [attr.aria-current]="rla.isActive ? 'page' : null">
           <ion-icon [name]="item.icon" /> {{ item.label }}
           @if (item.path === 'favoritos' && favorites.count()) {
@@ -20,28 +28,42 @@
       </a>
     </nav>
 
-    @if (spotifyAuth.connected()) {
-      <section class="library" aria-label="Tus playlists de Spotify">
-        <span class="label">Tus playlists</span>
-        <div class="playlists">
+    <section class="library" aria-label="Tus listas">
+      <div class="lib-head">
+        <span class="label">Tus listas</span>
+        <button type="button" class="new" (click)="createList()" aria-label="Crear lista" title="Crear lista"><ion-icon name="add" /></button>
+      </div>
+      <div class="playlists">
+        @for (l of playlists.lists(); track l.id) {
+          <a [routerLink]="['lista', l.id]" routerLinkActive="active" class="pl">
+            <app-cover class="pl-cover" [src]="playlists.cover(l)" [name]="l.name" />
+            <span class="pl-name">{{ l.name }}<small>Lista · {{ l.tracks.length }}</small></span>
+          </a>
+        }
+        @if (spotifyAuth.connected()) {
           <a routerLink="spotify/me-gusta" routerLinkActive="active" class="pl">
             <span class="liked" aria-hidden="true"><ion-icon name="heart" /></span>
-            <span class="pl-name">Canciones que te gustan</span>
+            <span class="pl-name">Canciones que te gustan<small>Spotify</small></span>
           </a>
-          @for (p of library.playlists(); track p.id) {
+          @for (p of library.view(); track p.id) {
             <a [routerLink]="['spotify/playlist', p.id]" routerLinkActive="active" class="pl">
-              <app-cover class="pl-cover" [src]="pickImage(p.images, 64)" [name]="p.name" />
-              <span class="pl-name">{{ p.name }}</span>
+              <app-cover class="pl-cover" [src]="p.image" [name]="p.name" />
+              <span class="pl-name">{{ p.name }}<small>Spotify</small></span>
             </a>
           }
-          @if (library.loading()) {
-            <span class="muted">Cargando…</span>
-          }
-        </div>
-      </section>
-    }
+          @if (library.loading()) { <span class="muted">Cargando…</span> }
+        }
+        @if (!playlists.lists().length && !spotifyAuth.connected()) {
+          <button type="button" class="empty-lists" (click)="createList()"><ion-icon name="add" /> Crea tu primera lista</button>
+        }
+      </div>
+    </section>
 
-    <app-settings-panel class="settings" />
+    <a class="me" routerLink="configuracion" routerLinkActive="active" aria-label="Configuración">
+      <app-cover class="me-photo round" [src]="profile.photo()" [name]="profile.name() || 'Tú'" />
+      <span class="me-text"><strong>{{ profile.name() || 'Tu perfil' }}</strong><small>{{ profile.bio() || 'Configuración' }}</small></span>
+      <ion-icon name="settings-outline" />
+    </a>
   </aside>
 
   <main class="content" id="contenido">
@@ -51,12 +73,13 @@
   <app-player-bar class="player" />
 
   <nav class="tabs" aria-label="Navegación">
-    @for (item of nav; track item.path) {
-      <a [routerLink]="item.path" routerLinkActive="active"><ion-icon [name]="item.icon" /><span>{{ item.label }}</span></a>
-    }
+    <a routerLink="inicio" routerLinkActive="active"><ion-icon name="home" /><span>Inicio</span></a>
+    <a routerLink="buscar" routerLinkActive="active"><ion-icon name="search" /><span>Buscar</span></a>
+    <a routerLink="biblioteca" routerLinkActive="active"><ion-icon name="library" /><span>Biblioteca</span></a>
     <a routerLink="spotify" routerLinkActive="active"><app-spotify-logo class="sp" /><span>Spotify</span></a>
-    <a routerLink="ajustes" routerLinkActive="active"><ion-icon name="color-palette" /><span>Ajustes</span></a>
+    <a routerLink="configuracion" routerLinkActive="active"><ion-icon name="settings-outline" /><span>Config.</span></a>
   </nav>
 </div>
 
 <app-toasts />
+<app-add-to-list-dialog />

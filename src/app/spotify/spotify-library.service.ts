@@ -1,7 +1,15 @@
-import { Injectable, effect, inject, signal, untracked } from '@angular/core';
-import { SpotifyApiService, SpotifyPlaylist, SpotifyProfile } from './spotify-api.service';
+import { Injectable, computed, effect, inject, signal, untracked } from '@angular/core';
+import { ImagesService } from '../core/images.service';
+import { PlaylistsService, spotifyCoverKey } from '../core/playlists.service';
+import { SpotifyApiService, SpotifyPlaylist, SpotifyProfile, pickImage } from './spotify-api.service';
 import { SpotifyAuthService } from './spotify-auth.service';
 import { SpotifySdkService } from './spotify-sdk.service';
+
+export interface PlaylistView extends SpotifyPlaylist {
+  description: string;
+  image?: string;
+  customized: boolean;
+}
 
 /** Perfil y playlists de Spotify, cargados una vez y compartidos por toda la app */
 @Injectable({ providedIn: 'root' })
@@ -14,6 +22,22 @@ export class SpotifyLibraryService {
   readonly loading = signal(false);
   readonly error = signal<string | null>(null);
   private loaded = false;
+  private readonly custom = inject(PlaylistsService);
+  private readonly images = inject(ImagesService);
+
+  /** Playlists con tus cambios de nombre, descripción y portada aplicados */
+  readonly view = computed(() => this.playlists().map((p) => this.apply(p)));
+
+  apply(p: SpotifyPlaylist): PlaylistView {
+    const o = this.custom.overrides()[p.id] ?? {};
+    return {
+      ...p,
+      name: o.name?.trim() || p.name,
+      description: o.description ?? p.description ?? '',
+      image: this.images.get(spotifyCoverKey(p.id)) ?? pickImage(p.images),
+      customized: !!o.name || o.description !== undefined || !!this.images.get(spotifyCoverKey(p.id)),
+    };
+  }
 
   constructor() {
     effect(() => {

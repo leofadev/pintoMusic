@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, input, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input, linkedSignal } from '@angular/core';
 
 /** Portada con respaldo: si la imagen externa falla o no existe, muestra un degradado con iniciales */
 @Component({
@@ -27,7 +27,8 @@ export class CoverComponent {
   readonly alt = input('');
   /** Texto para las iniciales y el color del respaldo */
   readonly name = input('');
-  readonly failed = signal(false);
+  /** Se reinicia al cambiar la imagen (p. ej. al subir una portada nueva) */
+  readonly failed = linkedSignal({ source: this.src, computation: () => false });
 
   readonly initials = computed(() =>
     this.name()

@@ -11,7 +11,13 @@ Reproductor de música web hecho con **Angular 20** (componentes standalone, sig
 - **Búsqueda** de canciones, artistas, álbumes y géneros (y en todo Spotify si lo conectas).
 - **Favoritos** guardados en el navegador; con cuenta de Pinto Music se sincronizan con el servidor.
 - **Mi Spotify:** inicia sesión con tu cuenta Premium y reproduce tus playlists y tus "Me gusta" completos dentro de la app (Web Playback SDK).
-- **A tu estilo:** tema claro u oscuro y 5 colores de acento.
+- **Configuración completa:** perfil (nombre, frase y foto), tema claro u oscuro, color de acento (o uno propio), fondo con degradado o imagen (desenfoque y oscurecido), 7 tipografías, tamaño del texto y de las portadas, saludo y secciones de Inicio con su orden.
+- **Listas propias:** crea listas con canciones de Spotify y del catálogo; cambia nombre, descripción y portada, ordena o quita canciones.
+- **Tus playlists de Spotify, a tu manera:** cambia su nombre, descripción o portada dentro de la app (tu Spotify no se modifica).
+- **Estilo según el género:** el color y el fondo cambian según el género de lo que suena (11 familias, cada una editable con sus colores o una imagen).
+- **Solo tu música:** con Spotify conectado, Inicio y Buscar muestran solo tu cuenta (el catálogo de ejemplo se puede volver a mostrar).
+
+La personalización se guarda en el navegador (localStorage e IndexedDB para las imágenes).
 
 ## Conectar Spotify
 
@@ -36,10 +42,10 @@ npm run build:pages
 
 ```
 src/app/
-  core/      catálogo, reproductor, favoritos, cuenta, tema
+  core/      catálogo, reproductor, favoritos, cuenta, configuración, listas, imágenes, estilo por género
   spotify/   PKCE, API Web, Web Playback SDK, biblioteca
   shared/    portada con respaldo, lista de canciones, barra del reproductor…
-  pages/     bienvenida, inicio, buscar, álbum, artista, favoritos, Spotify, login, registro
+  pages/     bienvenida, inicio, buscar, biblioteca, lista, álbum, artista, favoritos, Spotify, configuración, login, registro
 ```
 
 El catálogo viene de la API `music.fly.dev`. Se usan rutas con hash (`#/app/inicio`) para que funcione en GitHub Pages.

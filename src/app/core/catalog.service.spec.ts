@@ -3,6 +3,7 @@ import { normalizeCatalog, parseGenres, playablePreview } from './catalog.servic
 describe('catálogo', () => {
   it('convierte el texto de géneros en una lista', () => {
     expect(parseGenres("['pop', ' electronica']")).toEqual(['pop', 'electronica']);
+    expect(parseGenres(['pop', ' reggueton'])).toEqual(['pop', 'reggueton']);
     expect(parseGenres('')).toEqual([]);
     expect(parseGenres('no es una lista')).toEqual([]);
   });

@@ -10,6 +10,7 @@ export interface SpotifyImage {
 }
 
 interface SpotifyArtistRef {
+  id?: string;
   name: string;
 }
 
@@ -81,6 +82,7 @@ export function toTrack(t: SpotifyTrack): Track {
     previewUrl: null,
     source: 'spotify',
     uri: t.uri,
+    artistIds: t.artists.map((a) => a.id).filter((id): id is string => !!id),
   };
 }
 
@@ -125,6 +127,22 @@ export class SpotifyApiService {
       next = page.next;
     }
     return items;
+  }
+
+  private readonly genreCache = new Map<string, Promise<string[]>>();
+
+  /** Géneros de un artista (se guardan en memoria para no repetir la consulta) */
+  artistGenres(id: string): Promise<string[]> {
+    if (!this.genreCache.has(id)) {
+      const request = this.request<{ genres?: string[] }>(`/artists/${encodeURIComponent(id)}`)
+        .then((a) => a.genres ?? [])
+        .catch(() => {
+          this.genreCache.delete(id);
+          return [];
+        });
+      this.genreCache.set(id, request);
+    }
+    return this.genreCache.get(id)!;
   }
 
   me(): Promise<SpotifyProfile> {

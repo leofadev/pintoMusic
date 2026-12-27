@@ -18,7 +18,7 @@ interface RawAlbum {
   artist_id: string | number;
   release_date: string;
   total_tracks: string;
-  genres: string;
+  genres: string | string[];
 }
 
 interface RawArtist {
@@ -27,7 +27,7 @@ interface RawArtist {
   image: string;
   followers: string;
   popularity: string;
-  genres: string;
+  genres: string | string[];
 }
 
 interface Catalog {
@@ -36,15 +36,17 @@ interface Catalog {
   artists: Artist[];
 }
 
-/** Los géneros llegan como texto tipo "['pop', ' electronica']" */
-export function parseGenres(raw: string | null | undefined): string[] {
-  if (!raw) return [];
-  try {
-    const list = JSON.parse(raw.replace(/'/g, '"')) as unknown;
-    return Array.isArray(list) ? list.map((g) => String(g).trim()).filter(Boolean) : [];
-  } catch {
-    return [];
+/** Los géneros llegan como lista (["pop", " electronica"]) o como texto tipo "['pop', ' electronica']" */
+export function parseGenres(raw: string | string[] | null | undefined): string[] {
+  let list: unknown = raw;
+  if (typeof raw === 'string') {
+    try {
+      list = JSON.parse(raw.replace(/'/g, '"'));
+    } catch {
+      return [];
+    }
   }
+  return Array.isArray(list) ? list.map((g) => String(g).trim()).filter(Boolean) : [];
 }
 
 /** Solo los MP3 de muestra de Spotify se pueden reproducir; otros enlaces (p. ej. YouTube Music) no */
@@ -81,10 +83,11 @@ export function normalizeCatalog(rawTracks: RawTrack[], rawAlbums: RawAlbum[], r
 
   const tracks: Track[] = rawTracks.map((t) => {
     const album = albumById.get(String(t.album_id));
+    const artist = artistById.get(String(t.artist_id));
     return {
       id: String(t.id),
       name: t.name,
-      artist: artistById.get(String(t.artist_id))?.name ?? 'Artista desconocido',
+      artist: artist?.name ?? 'Artista desconocido',
       artistId: String(t.artist_id),
       album: album?.name,
       albumId: String(t.album_id),
@@ -92,6 +95,7 @@ export function normalizeCatalog(rawTracks: RawTrack[], rawAlbums: RawAlbum[], r
       durationMs: Number(t.duration_ms) || 0,
       previewUrl: playablePreview(t.preview_url),
       source: 'catalog',
+      genres: [...new Set([...(album?.genres ?? []), ...(artist?.genres ?? [])])],
     };
   });
   return { tracks, albums, artists };

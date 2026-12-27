@@ -14,7 +14,14 @@ export interface Track {
   source: TrackSource;
   /** URI de Spotify (spotify:track:...) */
   uri?: string;
+  /** Ids de artistas en Spotify (para saber el género) */
+  artistIds?: string[];
+  /** Géneros conocidos (catálogo) */
+  genres?: string[];
 }
+
+/** Identificador único de una canción, venga del catálogo o de Spotify */
+export const trackKey = (t: Pick<Track, 'uri' | 'id' | 'source'>): string => t.uri ?? `${t.source}:${t.id}`;
 
 export interface Album {
   id: string;
