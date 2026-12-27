@@ -1,5 +1,5 @@
-import { ChangeDetectionStrategy, Component, CUSTOM_ELEMENTS_SCHEMA, computed, inject } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { AfterViewInit, ChangeDetectionStrategy, Component, CUSTOM_ELEMENTS_SCHEMA, DestroyRef, ElementRef, computed, inject, signal } from '@angular/core';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import { BACKGROUND_KEY, genreImageKey } from '../../core/appearance.service';
 import { AuthService } from '../../core/auth.service';
 import { GenreStyleService } from '../../core/genre-style.service';
@@ -29,7 +29,7 @@ const checked = (event: Event) => (event.target as HTMLInputElement).checked;
   templateUrl: './settings.page.html',
   styleUrl: './settings.page.scss',
 })
-export class SettingsPage {
+export class SettingsPage implements AfterViewInit {
   readonly service = inject(SettingsService);
   readonly images = inject(ImagesService);
   readonly profile = inject(ProfileService);
@@ -39,6 +39,11 @@ export class SettingsPage {
   readonly spotifyAuth = inject(SpotifyAuthService);
   readonly library = inject(SpotifyLibraryService);
   private readonly toast = inject(ToastService);
+  private readonly route = inject(ActivatedRoute);
+  private readonly host = inject(ElementRef<HTMLElement>);
+  private readonly destroyRef = inject(DestroyRef);
+  /** Sección visible, para resaltar su botón en el menú */
+  readonly current = signal('perfil');
 
   readonly s = this.service.settings;
   readonly accents = ACCENTS;
@@ -74,6 +79,38 @@ export class SettingsPage {
     if (b.type === 'gradient') return `linear-gradient(${b.angle}deg, ${b.colors[0]}, ${b.colors[1]})`;
     return 'var(--content-bg)';
   });
+
+  ngAfterViewInit(): void {
+    // Enlaces como "Elegir secciones" en Inicio llegan con #inicio
+    const fragment = this.route.snapshot.fragment;
+    if (fragment) setTimeout(() => this.scrollTo(fragment, 'auto'));
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries.filter((e) => e.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)[0];
+        if (visible) this.current.set(visible.target.id);
+      },
+      { rootMargin: '-20% 0px -60% 0px' },
+    );
+    this.nav.forEach((n) => {
+      const el = this.section(n.id);
+      if (el) observer.observe(el);
+    });
+    this.destroyRef.onDestroy(() => observer.disconnect());
+  }
+
+  /** El contenido se desplaza dentro de su propio contenedor, por eso no sirven los enlaces #ancla */
+  scrollTo(id: string, behavior: ScrollBehavior = 'smooth'): void {
+    const el = this.section(id);
+    if (!el) return;
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    el.scrollIntoView({ behavior: reduced ? 'auto' : behavior, block: 'start' });
+    this.current.set(id);
+  }
+
+  private section(id: string): HTMLElement | null {
+    return (this.host.nativeElement as HTMLElement).querySelector(`#${CSS.escape(id)}`);
+  }
 
   // --- Subidas de imágenes ---
   readonly uploadAvatar = (file: File) => this.images.upload(AVATAR_KEY, file, 'avatar');

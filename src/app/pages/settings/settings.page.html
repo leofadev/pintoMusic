@@ -6,7 +6,9 @@
   </header>
 
   <nav class="chips" aria-label="Secciones de configuración">
-    @for (n of nav; track n.id) { <a [routerLink]="[]" [fragment]="n.id">{{ n.label }}</a> }
+    @for (n of nav; track n.id) {
+      <button type="button" [class.active]="current() === n.id" [attr.aria-current]="current() === n.id ? 'true' : null" (click)="scrollTo(n.id)">{{ n.label }}</button>
+    }
   </nav>
 
   <!-- Perfil -->

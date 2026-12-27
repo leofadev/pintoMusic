@@ -1,7 +1,7 @@
 .settings { max-width: 980px; }
 .chips { position: sticky; top: 8px; z-index: 2; display: flex; gap: 6px; overflow-x: auto; width: fit-content; max-width: 100%; padding: 6px; margin-bottom: 16px; border-radius: 999px; background: color-mix(in srgb, var(--bg) 75%, transparent); border: 1px solid var(--border); backdrop-filter: blur(14px); scrollbar-width: none; }
-.chips a { flex-shrink: 0; padding: 6px 14px; border-radius: 999px; background: var(--surface-2); color: var(--text); text-decoration: none; font-size: 0.85rem; font-weight: 600; }
-.chips a:hover { background: var(--accent); color: var(--on-accent); }
+.chips button { flex-shrink: 0; padding: 6px 14px; border: 0; border-radius: 999px; background: var(--surface-2); color: var(--text); font: inherit; font-size: 0.85rem; font-weight: 600; cursor: pointer; }
+.chips button:hover, .chips button.active { background: var(--accent); color: var(--on-accent); }
 
 .card { display: grid; gap: 16px; padding: 22px; margin-bottom: 18px; border-radius: 18px; background: var(--card-bg); border: 1px solid var(--border); scroll-margin-top: 60px; backdrop-filter: blur(12px); }
 .card h2 { display: flex; align-items: center; gap: 10px; margin: 0; font-size: 1.15rem; }
