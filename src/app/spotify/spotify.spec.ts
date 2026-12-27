@@ -1,3 +1,4 @@
+import { drmHelp } from './spotify-sdk.service';
 import { base64Url, codeChallenge, randomString } from './pkce';
 import { pickImage, toTrack } from './spotify-api.service';
 
@@ -35,5 +36,12 @@ describe('Spotify API', () => {
       artists: [{ name: 'A' }, { name: 'B' }], album: { id: 'al', name: 'Disco', images: [{ url: 'img', width: 64 }] },
     });
     expect(track).toEqual(jasmine.objectContaining({ artist: 'A, B', uri: 'spotify:track:x', previewUrl: null, source: 'spotify', image: 'img' }));
+  });
+});
+
+describe('ayuda de Widevine', () => {
+  it('da instrucciones específicas para Brave', () => {
+    expect(drmHelp({ brave: {} } as never)).toContain('brave://settings/extensions');
+    expect(drmHelp({} as never)).toContain('Chrome');
   });
 });

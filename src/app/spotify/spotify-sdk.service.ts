@@ -35,6 +35,13 @@ export function sdkTrackToTrack(state: SdkState): Track | null {
   };
 }
 
+/** Spotify necesita Widevine (DRM); Brave lo trae apagado y otros navegadores pueden no tenerlo */
+export function drmHelp(nav: Navigator & { brave?: unknown } = navigator): string {
+  return nav.brave
+    ? 'Brave tiene Widevine apagado: actívalo en brave://settings/extensions (o pulsa "Permitir" en el aviso) y reinicia Brave.'
+    : 'Este navegador no puede reproducir Spotify (falta Widevine). Prueba con Chrome, Edge o Firefox actualizados.';
+}
+
 /** Convierte el navegador en un dispositivo de Spotify (requiere Premium) */
 @Injectable({ providedIn: 'root' })
 export class SpotifySdkService {
@@ -72,10 +79,11 @@ export class SpotifySdkService {
         resolve(device_id);
       });
       const fail = (msg: string) => (e: { message: string }) => {
+        console.warn('Spotify SDK:', e.message);
         this.error.set(msg);
-        reject(new Error(`${msg} (${e.message})`));
+        reject(new Error(msg));
       };
-      player.addListener('initialization_error', fail('Este navegador no puede reproducir Spotify. Prueba con Chrome, Edge o Firefox actualizados.'));
+      player.addListener('initialization_error', fail(drmHelp()));
       player.addListener('authentication_error', fail('Spotify rechazó la sesión. Vuelve a conectar tu cuenta.'));
       player.addListener('account_error', fail('La reproducción en el navegador requiere Spotify Premium.'));
     });
