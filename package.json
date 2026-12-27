@@ -5,16 +5,16 @@
   "homepage": "https://leofadev.github.io/pintoMusic/",
   "scripts": {
     "ng": "ng",
-    "start": "ng serve",
+    "start": "ng serve --host 127.0.0.1 --port 4200",
     "build": "ng build",
-    "build:pages": "ng build --configuration development --base-href /pintoMusic/ --deploy-url /pintoMusic/",
+    "build:pages": "ng build --configuration production --base-href /pintoMusic/",
     "watch": "ng build --watch --configuration development",
     "test": "ng test",
-    "lint": "ng lint"
+    "lint": "ng lint",
+    "test:ci": "ng test --browsers=ChromeHeadlessCI --watch=false"
   },
   "private": true,
   "dependencies": {
-    "@angular/animations": "^20.0.0",
     "@angular/common": "^20.0.0",
     "@angular/compiler": "^20.0.0",
     "@angular/core": "^20.0.0",
@@ -27,11 +27,8 @@
     "@capacitor/haptics": "7.0.1",
     "@capacitor/keyboard": "7.0.1",
     "@capacitor/status-bar": "7.0.1",
-    "@ionic/angular": "^8.6.4",
-    "@ionic/storage-angular": "^4.0.0",
     "ionicons": "^7.0.0",
     "rxjs": "~7.8.0",
-    "swiper": "^11.2.10",
     "tslib": "^2.3.0",
     "zone.js": "~0.15.0"
   },

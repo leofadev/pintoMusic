@@ -1,30 +1,45 @@
 # Pinto Music
 
-Aplicación Ionic/Angular preparada para GitHub Pages.
+Reproductor de música web hecho con **Angular 20** (componentes standalone, signals, sin zone.js), personalizable y conectado a **Spotify**.
 
-## Ruta publicada
+**Demo:** https://leofadev.github.io/pintoMusic/
 
-La versión publicada queda disponible en:
+## Funciones
 
-https://leofadev.github.io/pintoMusic/
+- **Sin cuenta:** explora álbumes, artistas y canciones del catálogo y escucha sus muestras de 30 s.
+- **Reproductor completo:** play/pausa, anterior/siguiente, barra de progreso arrastrable, volumen, cola, controles del sistema (Media Session) y vista a pantalla completa en móvil.
+- **Búsqueda** de canciones, artistas, álbumes y géneros (y en todo Spotify si lo conectas).
+- **Favoritos** guardados en el navegador; con cuenta de Pinto Music se sincronizan con el servidor.
+- **Mi Spotify:** inicia sesión con tu cuenta Premium y reproduce tus playlists y tus "Me gusta" completos dentro de la app (Web Playback SDK).
+- **A tu estilo:** tema claro u oscuro y 5 colores de acento.
 
-Rutas útiles dentro de la app:
+## Conectar Spotify
 
-- https://leofadev.github.io/pintoMusic/#/intro
-- https://leofadev.github.io/pintoMusic/#/login
-- https://leofadev.github.io/pintoMusic/#/menu/home
+1. Crea una app en [developer.spotify.com/dashboard](https://developer.spotify.com/dashboard) y marca **Web API** y **Web Playback SDK**.
+2. Agrega estas Redirect URIs (deben coincidir exactamente):
+   - `https://leofadev.github.io/pintoMusic/`
+   - `http://127.0.0.1:4200/` (desarrollo local; Spotify no acepta `localhost`)
+3. Copia el **Client ID** en `spotifyClientId` de `src/environments/environment.ts` y `environment.prod.ts`.
 
-## Desarrollo local
+Se usa el flujo **Authorization Code con PKCE**: no hace falta (ni se debe usar) el Client Secret, por eso funciona en un sitio estático. Las apps nuevas de Spotify están en modo de desarrollo: solo el dueño y hasta 5 usuarios agregados en *User Management* pueden usarla, y la reproducción requiere Premium.
+
+## Desarrollo
 
 ```bash
 npm install
-npm start
-```
-
-## Build para GitHub Pages
-
-```bash
+npm start          # http://127.0.0.1:4200
+npm run test:ci    # pruebas unitarias en Chrome headless
 npm run build:pages
 ```
 
-El proyecto usa rutas con hash para que funcione correctamente en un hosting estático como GitHub Pages.
+## Estructura
+
+```
+src/app/
+  core/      catálogo, reproductor, favoritos, cuenta, tema
+  spotify/   PKCE, API Web, Web Playback SDK, biblioteca
+  shared/    portada con respaldo, lista de canciones, barra del reproductor…
+  pages/     bienvenida, inicio, buscar, álbum, artista, favoritos, Spotify, login, registro
+```
+
+El catálogo viene de la API `music.fly.dev`. Se usan rutas con hash (`#/app/inicio`) para que funcione en GitHub Pages.

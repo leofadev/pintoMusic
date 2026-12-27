@@ -1,23 +1,19 @@
+import { inject, provideAppInitializer, provideZonelessChangeDetection } from '@angular/core';
 import { bootstrapApplication } from '@angular/platform-browser';
-import { RouteReuseStrategy, provideRouter, withHashLocation, withPreloading, PreloadAllModules } from '@angular/router';
-import { IonicRouteStrategy, provideIonicAngular } from '@ionic/angular/standalone';
-import { provideHttpClient } from '@angular/common/http';
+import { provideRouter, withComponentInputBinding, withHashLocation, withInMemoryScrolling } from '@angular/router';
 
-import { routes } from './app/app.routes';
 import { AppComponent } from './app/app.component';
-import { Storage } from '@ionic/storage-angular';
+import { routes } from './app/app.routes';
+import { registerIcons } from './app/core/icons';
+import { SpotifyAuthService } from './app/spotify/spotify-auth.service';
 
-import { addIcons } from 'ionicons';
-import * as allIcons from 'ionicons/icons'
-
-addIcons(allIcons);
+registerIcons();
 
 bootstrapApplication(AppComponent, {
   providers: [
-    { provide: RouteReuseStrategy, useClass: IonicRouteStrategy },
-    provideIonicAngular(),
-    provideRouter(routes, withPreloading(PreloadAllModules), withHashLocation()),
-    provideHttpClient(),
-    Storage
+    provideZonelessChangeDetection(),
+    provideRouter(routes, withHashLocation(), withComponentInputBinding(), withInMemoryScrolling({ scrollPositionRestoration: 'top' })),
+    // Al volver de Spotify (?code=...) cambia el código por el token antes de iniciar el router
+    provideAppInitializer(() => inject(SpotifyAuthService).handleRedirect()),
   ],
-});
+}).catch((err) => console.error(err));

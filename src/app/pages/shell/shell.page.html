@@ -1,0 +1,62 @@
+<div class="shell">
+  <aside class="sidebar" aria-label="Navegación">
+    <a class="brand" routerLink="/app/inicio" aria-label="Pinto Music, inicio">
+      <span class="logo"><ion-icon name="musical-notes" /></span>
+      <span>Pinto <strong>Music</strong></span>
+    </a>
+
+    <nav class="nav">
+      @for (item of nav; track item.path) {
+        <a [routerLink]="item.path" routerLinkActive="active" #rla="routerLinkActive" [attr.aria-current]="rla.isActive ? 'page' : null">
+          <ion-icon [name]="item.icon" /> {{ item.label }}
+          @if (item.path === 'favoritos' && favorites.count()) {
+            <span class="badge">{{ favorites.count() }}</span>
+          }
+        </a>
+      }
+      <a routerLink="spotify" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" #sp="routerLinkActive"
+        [attr.aria-current]="sp.isActive ? 'page' : null">
+        <app-spotify-logo class="sp" /> Mi Spotify
+      </a>
+    </nav>
+
+    @if (spotifyAuth.connected()) {
+      <section class="library" aria-label="Tus playlists de Spotify">
+        <span class="label">Tus playlists</span>
+        <div class="playlists">
+          <a routerLink="spotify/me-gusta" routerLinkActive="active" class="pl">
+            <span class="liked" aria-hidden="true"><ion-icon name="heart" /></span>
+            <span class="pl-name">Canciones que te gustan</span>
+          </a>
+          @for (p of library.playlists(); track p.id) {
+            <a [routerLink]="['spotify/playlist', p.id]" routerLinkActive="active" class="pl">
+              <app-cover class="pl-cover" [src]="pickImage(p.images, 64)" [name]="p.name" />
+              <span class="pl-name">{{ p.name }}</span>
+            </a>
+          }
+          @if (library.loading()) {
+            <span class="muted">Cargando…</span>
+          }
+        </div>
+      </section>
+    }
+
+    <app-settings-panel class="settings" />
+  </aside>
+
+  <main class="content" id="contenido">
+    <router-outlet />
+  </main>
+
+  <app-player-bar class="player" />
+
+  <nav class="tabs" aria-label="Navegación">
+    @for (item of nav; track item.path) {
+      <a [routerLink]="item.path" routerLinkActive="active"><ion-icon [name]="item.icon" /><span>{{ item.label }}</span></a>
+    }
+    <a routerLink="spotify" routerLinkActive="active"><app-spotify-logo class="sp" /><span>Spotify</span></a>
+    <a routerLink="ajustes" routerLinkActive="active"><ion-icon name="color-palette" /><span>Ajustes</span></a>
+  </nav>
+</div>
+
+<app-toasts />

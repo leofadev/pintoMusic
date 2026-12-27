@@ -1,0 +1,63 @@
+<div class="page">
+  <header class="hero">
+    <h1>{{ title() }}</h1>
+    <p class="lead">Escucha las muestras del catálogo o conecta tu Spotify para oír tus playlists completas.</p>
+  </header>
+
+  @if (spotifyAuth.connected() && topPlaylists().length) {
+    <section class="section">
+      <div class="section-head">
+        <h2>Tus playlists de Spotify</h2>
+        <a routerLink="/app/spotify" class="more">Ver todas</a>
+      </div>
+      <div class="grid">
+        @for (p of topPlaylists(); track p.id) {
+          <app-media-card [title]="p.name" [subtitle]="p.owner?.display_name" [image]="pickImage(p.images)"
+            [link]="['/app/spotify/playlist', p.id]" [playable]="true" (play)="playPlaylist(p.uri)" />
+        }
+      </div>
+    </section>
+  } @else if (spotifyAuth.configured && !spotifyAuth.connected()) {
+    <a class="banner" routerLink="/app/spotify">
+      <strong>Conecta tu Spotify</strong>
+      <span>Reproduce tus playlists completas aquí mismo.</span>
+    </a>
+  }
+
+  @let c = catalog.value();
+  @if (catalog.isLoading()) {
+    <div class="grid" aria-busy="true">
+      @for (i of [1, 2, 3, 4, 5]; track i) { <div class="skeleton card-skeleton"></div> }
+    </div>
+  } @else if (catalog.error()) {
+    <div class="state">
+      <p>No se pudo cargar el catálogo. Revisa tu conexión.</p>
+      <button type="button" class="btn" (click)="catalog.reload()">Reintentar</button>
+    </div>
+  } @else if (c) {
+    <section class="section">
+      <div class="section-head"><h2>Álbumes</h2></div>
+      <div class="grid">
+        @for (album of c.albums; track album.id) {
+          <app-media-card [title]="album.name" [subtitle]="album.releaseDate.slice(0, 4) + ' · ' + album.totalTracks + ' canciones'"
+            [image]="album.image" [link]="['/app/album', album.id]" [playable]="true" (play)="playAlbum(album.id)" />
+        }
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><h2>Artistas</h2></div>
+      <div class="grid">
+        @for (artist of c.artists; track artist.id) {
+          <app-media-card class="round" [round]="true" [title]="artist.name" subtitle="Artista" [image]="artist.image"
+            [link]="['/app/artista', artist.id]" [playable]="true" (play)="playArtist(artist.id)" />
+        }
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><h2>Canciones</h2><span class="muted">Muestras de 30 segundos</span></div>
+      <app-track-list [tracks]="c.tracks" (play)="player.playQueue(c.tracks, $event)" />
+    </section>
+  }
+</div>

@@ -1,0 +1,60 @@
+<div class="page">
+  @if (!auth.configured) {
+    <header class="hero compact">
+      <h1><app-spotify-logo class="title-logo" /> Mi Spotify</h1>
+      <p class="lead">Falta configurar la app de Spotify para conectar tu cuenta.</p>
+    </header>
+    <ol class="steps">
+      <li>Entra a <strong>developer.spotify.com/dashboard</strong> y crea una app (marca <em>Web API</em> y <em>Web Playback SDK</em>).</li>
+      <li>Agrega como Redirect URI exactamente: <code>{{ auth.redirectUri }}</code></li>
+      <li>Copia el <strong>Client ID</strong> en <code>src/environments/environment*.ts</code> (<code>spotifyClientId</code>). No uses el Client Secret: no hace falta.</li>
+    </ol>
+  } @else if (!auth.connected()) {
+    <section class="connect">
+      <app-spotify-logo class="big-logo" />
+      <h1>Escucha tus playlists completas</h1>
+      <p class="lead">Conecta tu cuenta de Spotify Premium para reproducir tus listas y tus "Me gusta" desde Pinto Music.</p>
+      @if (auth.error()) {
+        <p class="error" role="alert"><ion-icon name="alert-circle" /> {{ auth.error() }}</p>
+      }
+      <button type="button" class="btn spotify-btn" (click)="auth.login()"><app-spotify-logo class="btn-logo" /> Conectar con Spotify</button>
+      <p class="muted small">Inicias sesión en Spotify; Pinto Music nunca ve tu contraseña.</p>
+    </section>
+  } @else {
+    <header class="detail-head">
+      <app-cover class="detail-cover round" [src]="pickImage(library.profile()?.images)" [name]="library.profile()?.display_name ?? 'Spotify'" />
+      <div class="detail-meta">
+        <span class="kicker"><app-spotify-logo class="kicker-logo" /> Conectado</span>
+        <h1>{{ library.profile()?.display_name ?? 'Mi Spotify' }}</h1>
+        <p class="muted">{{ library.playlists().length }} playlists
+          @if (library.profile()?.product && library.profile()?.product !== 'premium') { · <strong>Necesitas Premium para reproducir</strong> }
+        </p>
+        <button type="button" class="btn ghost" (click)="library.disconnect()"><ion-icon name="log-out-outline" /> Desconectar</button>
+      </div>
+    </header>
+
+    @if (library.error()) {
+      <div class="state">
+        <p>{{ library.error() }}</p>
+        <button type="button" class="btn" (click)="library.load(true)">Reintentar</button>
+      </div>
+    }
+
+    <section class="section">
+      <div class="section-head"><h2>Tu biblioteca</h2></div>
+      <div class="grid">
+        <a class="liked-card" routerLink="me-gusta">
+          <ion-icon name="heart" />
+          <strong>Canciones que te gustan</strong>
+        </a>
+        @for (p of library.playlists(); track p.id) {
+          <app-media-card [title]="p.name" [subtitle]="'De ' + (p.owner?.display_name ?? 'Spotify')" [image]="pickImage(p.images)"
+            [link]="['playlist', p.id]" [playable]="true" (play)="playPlaylist(p.uri)" />
+        }
+        @if (library.loading()) {
+          @for (i of [1, 2, 3, 4]; track i) { <div class="skeleton card-skeleton"></div> }
+        }
+      </div>
+    </section>
+  }
+</div>
