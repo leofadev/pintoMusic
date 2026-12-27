@@ -157,9 +157,18 @@ export class SpotifyApiService {
     return this.request<SpotifyPlaylist>(`/playlists/${encodeURIComponent(id)}`);
   }
 
-  async playlistTracks(id: string): Promise<Track[]> {
-    const entries = await this.all<PlaylistEntry>(`/playlists/${encodeURIComponent(id)}/items?limit=50`);
-    return entries.map((e) => e.item ?? e.track).filter(isTrack).map(toTrack);
+  private readonly tracksCache = new Map<string, { at: number; tracks: Promise<Track[]> }>();
+
+  /** Canciones de una playlist (se reutilizan durante 5 minutos para no repetir la descarga) */
+  playlistTracks(id: string): Promise<Track[]> {
+    const cached = this.tracksCache.get(id);
+    if (cached && Date.now() - cached.at < 5 * 60_000) return cached.tracks;
+    const tracks = this.all<PlaylistEntry>(`/playlists/${encodeURIComponent(id)}/items?limit=50`).then((entries) =>
+      entries.map((e) => e.item ?? e.track).filter(isTrack).map(toTrack),
+    );
+    tracks.catch(() => this.tracksCache.delete(id));
+    this.tracksCache.set(id, { at: Date.now(), tracks });
+    return tracks;
   }
 
   async likedTracks(): Promise<Track[]> {

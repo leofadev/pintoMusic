@@ -8,6 +8,8 @@ export interface LocalList {
   name: string;
   description: string;
   tracks: Track[];
+  /** Estilo elegido: '' automático, 'none' sin estilo o el id de un género */
+  genre?: string;
   createdAt: number;
   updatedAt: number;
 }
@@ -16,6 +18,7 @@ export interface LocalList {
 export interface PlaylistOverride {
   name?: string;
   description?: string;
+  genre?: string;
 }
 
 const LISTS_KEY = 'pm-lists';
@@ -28,7 +31,7 @@ export const spotifyCoverKey = (id: string) => `spotify-${id}`;
 export class PlaylistsService {
   private readonly images = inject(ImagesService);
   readonly lists = signal<LocalList[]>(readJson<LocalList[]>(LISTS_KEY, []));
-  readonly overrides = signal<Record<string, PlaylistOverride>>(readJson(OVERRIDES_KEY, {}));
+  readonly overrides = signal<Record<string, PlaylistOverride | undefined>>(readJson(OVERRIDES_KEY, {}));
 
   constructor() {
     effect(() => writeJson(LISTS_KEY, this.lists()));
@@ -58,7 +61,7 @@ export class PlaylistsService {
     return list;
   }
 
-  update(id: string, changes: Partial<Pick<LocalList, 'name' | 'description' | 'tracks'>>): void {
+  update(id: string, changes: Partial<Pick<LocalList, 'name' | 'description' | 'tracks' | 'genre'>>): void {
     this.lists.update((lists) => lists.map((l) => (l.id === id ? { ...l, ...changes, updatedAt: Date.now() } : l)));
   }
 

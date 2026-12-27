@@ -161,10 +161,26 @@
       <input type="checkbox" [checked]="st.genres.enabled" (change)="service.update('genres', { enabled: checked($event) })" />
       <span>Cambiar el color y el fondo según el género de lo que suena</span>
     </label>
+    @if (st.genres.enabled) {
+      <div class="row">
+        <span class="label">El estilo lo decide</span>
+        <div class="segmented" role="radiogroup" aria-label="Qué decide el estilo">
+          <button type="button" role="radio" [attr.aria-checked]="st.genres.mode === 'list'" (click)="service.update('genres', { mode: 'list' })">La lista que suena</button>
+          <button type="button" role="radio" [attr.aria-checked]="st.genres.mode === 'song'" (click)="service.update('genres', { mode: 'song' })">Cada canción</button>
+        </div>
+      </div>
+      <p class="muted small">
+        @if (st.genres.mode === 'list') {
+          Al reproducir una playlist o lista se usa su género durante toda la lista. Se detecta por su nombre (p. ej. "Rap para estudiar") o por sus artistas, y puedes elegirlo en <strong>Editar</strong> o <strong>Personalizar</strong> de cada lista.
+        } @else {
+          El estilo cambia con cada canción según el género de su artista.
+        }
+      </p>
+    }
     <p class="muted small now">
       @if (player.current(); as t) {
         Sonando: <strong>{{ t.name }}</strong> →
-        @if (genre.family(); as f) { estilo <strong>{{ f.label }}</strong> } @else { sin género reconocido }
+        @if (genre.family(); as f) { estilo <strong>{{ f.label }}</strong> (según {{ genre.origin() === 'lista' ? 'la lista' : 'la canción' }}) } @else { sin género reconocido }
       } @else {
         Reproduce algo para ver qué estilo se aplica.
       }

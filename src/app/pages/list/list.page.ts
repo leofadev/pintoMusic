@@ -6,6 +6,7 @@ import { PlaylistsService, listCoverKey } from '../../core/playlists.service';
 import { ToastService } from '../../core/toast.service';
 import { CoverComponent } from '../../shared/cover.component';
 import { ListEdit, ListEditorComponent } from '../../shared/list-editor.component';
+import { ListStyleBadgeComponent } from '../../shared/list-style-badge.component';
 import { MoveEvent, TrackListComponent } from '../../shared/track-list.component';
 
 /** Lista propia de Pinto Music: se puede renombrar, cambiar portada, ordenar y quitar canciones */
@@ -13,7 +14,7 @@ import { MoveEvent, TrackListComponent } from '../../shared/track-list.component
   selector: 'app-list',
   changeDetection: ChangeDetectionStrategy.OnPush,
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
-  imports: [CoverComponent, TrackListComponent, ListEditorComponent, RouterLink],
+  imports: [CoverComponent, TrackListComponent, ListEditorComponent, ListStyleBadgeComponent, RouterLink],
   template: `
     <div class="page">
       @if (list(); as l) {
@@ -24,6 +25,7 @@ import { MoveEvent, TrackListComponent } from '../../shared/track-list.component
             <h1>{{ l.name }}</h1>
             @if (l.description) { <p class="muted desc">{{ l.description }}</p> }
             <p class="muted">{{ l.tracks.length }} canciones</p>
+            <app-list-style-badge [context]="{ type: 'local', id: l.id }" [version]="l.updatedAt" />
             <div class="head-actions">
               <button type="button" class="btn play-all" (click)="play(0)" [disabled]="!l.tracks.length"><ion-icon name="play" /> Reproducir</button>
               <button type="button" class="btn ghost" (click)="editing.set(!editing())" [attr.aria-pressed]="editing()">
@@ -35,7 +37,7 @@ import { MoveEvent, TrackListComponent } from '../../shared/track-list.component
         </header>
 
         @if (editing()) {
-          <app-list-editor [initialName]="l.name" [initialDescription]="l.description" [hasCustomImage]="!!images.get(coverKey(l.id))"
+          <app-list-editor [initialName]="l.name" [initialDescription]="l.description" [initialGenre]="l.genre ?? ''" [hasCustomImage]="!!images.get(coverKey(l.id))"
             [upload]="uploadCover" note="Usa las flechas para ordenar las canciones o la papelera para quitarlas."
             (save)="save($event)" (cancel)="editing.set(false)" (clearImage)="images.remove(coverKey(l.id))" (error)="toast.show($event, 'error')" />
         }
@@ -68,7 +70,7 @@ export class ListPage {
 
   play(index: number): void {
     const list = this.list();
-    if (list) this.player.playMixed(list.tracks, index);
+    if (list) void this.player.playMixed(list.tracks, index, list.id);
   }
 
   move({ from, to }: MoveEvent): void {
@@ -76,7 +78,7 @@ export class ListPage {
   }
 
   save(edit: ListEdit): void {
-    this.playlists.update(this.id(), { name: edit.name || this.list()!.name, description: edit.description });
+    this.playlists.update(this.id(), { name: edit.name || this.list()!.name, description: edit.description, genre: edit.genre });
     this.editing.set(false);
     this.toast.show('Lista guardada');
   }

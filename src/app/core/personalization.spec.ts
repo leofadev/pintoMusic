@@ -1,4 +1,4 @@
-import { genreFamilyOf } from './personalization';
+import { genreFamilyOf, majorityFamily } from './personalization';
 import { mergeSettings } from './settings.service';
 
 describe('estilo por género', () => {
@@ -20,5 +20,12 @@ describe('configuración', () => {
     expect(s.home.sections[0]).toEqual({ id: 'tracks', visible: false });
     expect(s.home.sections.length).toBe(5);
     expect(s.genres.styles['pop'].enabled).toBeTrue();
+  });
+});
+
+describe('género de una lista', () => {
+  it('elige la familia que más se repite entre sus canciones', () => {
+    expect(majorityFamily([['rock'], ['punk rock'], ['pop'], []])?.id).toBe('rock');
+    expect(majorityFamily([[], []])).toBeUndefined();
   });
 });

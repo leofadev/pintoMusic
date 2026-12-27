@@ -35,7 +35,7 @@ export class SpotifyLibraryService {
       name: o.name?.trim() || p.name,
       description: o.description ?? p.description ?? '',
       image: this.images.get(spotifyCoverKey(p.id)) ?? pickImage(p.images),
-      customized: !!o.name || o.description !== undefined || !!this.images.get(spotifyCoverKey(p.id)),
+      customized: !!o.name || o.description !== undefined || !!o.genre || !!this.images.get(spotifyCoverKey(p.id)),
     };
   }
 

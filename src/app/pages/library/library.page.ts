@@ -24,7 +24,7 @@ import { SpotifyLibraryService } from '../../spotify/spotify-library.service';
           <button type="button" class="create-card" (click)="create()"><ion-icon name="add" /><strong>Crear lista</strong></button>
           @for (l of playlists.lists(); track l.id) {
             <app-media-card [title]="l.name" [subtitle]="l.tracks.length + ' canciones'" [image]="playlists.cover(l)"
-              [link]="['/app/lista', l.id]" [playable]="l.tracks.length > 0" (play)="player.playMixed(l.tracks, 0)" />
+              [link]="['/app/lista', l.id]" [playable]="l.tracks.length > 0" (play)="player.playMixed(l.tracks, 0, l.id)" />
           }
         </div>
       </section>

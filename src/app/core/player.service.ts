@@ -6,6 +6,12 @@ import { readJson, writeJson } from './storage';
 
 export type PlayerMode = 'catalog' | 'spotify';
 
+/** Lista desde la que se está reproduciendo (para aplicar su estilo) */
+export interface PlayContext {
+  type: 'local' | 'spotify';
+  id: string;
+}
+
 const VOLUME_KEY = 'pm-volume';
 // La API de Spotify acepta una lista acotada de canciones por solicitud
 const MAX_SPOTIFY_URIS = 100;
@@ -34,6 +40,7 @@ export class PlayerService {
   readonly position = signal(0);
   readonly error = signal<string | null>(null);
   readonly loading = signal(false);
+  readonly context = signal<PlayContext | null>(null);
   private readonly audioPlaying = signal(false);
   private readonly audioDuration = signal(0);
   private sdkStateAt = 0;
@@ -108,6 +115,7 @@ export class PlayerService {
     }
     if (this.mode() === 'spotify') void this.sdk.pause();
     this.mode.set('catalog');
+    this.context.set(null);
     this.queue.set(tracks);
     this.load(start);
   }
@@ -125,6 +133,8 @@ export class PlayerService {
       const deviceId = await this.sdk.start(this.volume());
       this.mode.set('spotify');
       this.queue.set(tracks);
+      const playlistId = contextUri?.match(/^spotify:playlist:(.+)$/)?.[1];
+      this.context.set(playlistId ? { type: 'spotify', id: playlistId } : null);
       this.index.set(start);
       const body = contextUri
         ? { context_uri: contextUri, offset: { position: start } }
@@ -138,13 +148,14 @@ export class PlayerService {
   }
 
   /** Lista con canciones del catálogo y de Spotify: reproduce las del mismo origen que la elegida */
-  playMixed(tracks: Track[], start: number): void {
+  async playMixed(tracks: Track[], start: number, listId?: string): Promise<void> {
     const chosen = tracks[start];
     if (!chosen) return;
     const same = tracks.filter((t) => t.source === chosen.source);
     const index = same.indexOf(chosen);
-    if (chosen.source === 'spotify') void this.playSpotify(same, index);
+    if (chosen.source === 'spotify') await this.playSpotify(same, index);
     else this.playQueue(same, index);
+    if (listId) this.context.set({ type: 'local', id: listId });
   }
 
   isCurrent(track: Track): boolean {

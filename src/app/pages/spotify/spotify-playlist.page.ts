@@ -7,6 +7,7 @@ import { ToastService } from '../../core/toast.service';
 import { AddToListService } from '../../shared/add-to-list.service';
 import { CoverComponent } from '../../shared/cover.component';
 import { ListEdit, ListEditorComponent } from '../../shared/list-editor.component';
+import { ListStyleBadgeComponent } from '../../shared/list-style-badge.component';
 import { SpotifyLogoComponent } from '../../shared/spotify-logo.component';
 import { TrackListComponent } from '../../shared/track-list.component';
 import { SpotifyApiService } from '../../spotify/spotify-api.service';
@@ -22,7 +23,7 @@ const formatTotal = (tracks: Track[]): string => {
   selector: 'app-spotify-playlist',
   changeDetection: ChangeDetectionStrategy.OnPush,
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
-  imports: [CoverComponent, TrackListComponent, SpotifyLogoComponent, ListEditorComponent],
+  imports: [CoverComponent, TrackListComponent, SpotifyLogoComponent, ListEditorComponent, ListStyleBadgeComponent],
   template: `
     <div class="page">
       @if (view(); as v) {
@@ -37,6 +38,9 @@ const formatTotal = (tracks: Track[]): string => {
             <h1>{{ v.name }}</h1>
             @if (v.description) { <p class="muted desc" [innerHTML]="v.description"></p> }
             <p class="muted">{{ v.tracks.length }} canciones · {{ total() }}</p>
+            @if (id(); as pid) {
+              <app-list-style-badge [context]="{ type: 'spotify', id: pid }" [tracks]="v.tracks" [version]="overrides()[pid]" />
+            }
             <div class="head-actions">
               <button type="button" class="btn play-all" (click)="play(0)" [disabled]="!v.tracks.length"><ion-icon name="play" /> Reproducir</button>
               @if (!liked()) {
@@ -48,7 +52,7 @@ const formatTotal = (tracks: Track[]): string => {
         </header>
 
         @if (editing() && id(); as pid) {
-          <app-list-editor [initialName]="v.name" [initialDescription]="v.description" [placeholder]="v.originalName"
+          <app-list-editor [initialName]="v.name" [initialDescription]="v.description" [initialGenre]="overrides()[pid]?.genre ?? ''" [placeholder]="v.originalName"
             [hasCustomImage]="!!images.get(coverKey(pid))" [upload]="uploadCover"
             note="Estos cambios solo se ven en Pinto Music; tu playlist en Spotify no cambia."
             (save)="save($event)" (cancel)="editing.set(false)" (clearImage)="images.remove(coverKey(pid))" (error)="toast.show($event, 'error')" />
@@ -79,6 +83,7 @@ export class SpotifyPlaylistPage {
   readonly liked = input(false);
   readonly editing = signal(false);
   readonly coverKey = spotifyCoverKey;
+  readonly overrides = this.playlists.overrides;
 
   readonly data = resource({
     params: () => ({ id: this.id(), liked: this.liked() }),
@@ -118,6 +123,7 @@ export class SpotifyPlaylistPage {
     this.playlists.setOverride(original.id, {
       name: edit.name && edit.name !== original.name ? edit.name : undefined,
       description: edit.description !== (original.description ?? '') ? edit.description : undefined,
+      genre: edit.genre || undefined,
     });
     this.editing.set(false);
     this.toast.show('Cambios guardados en Pinto Music');

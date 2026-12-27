@@ -3,6 +3,8 @@
 export type ThemeMode = 'dark' | 'light';
 export type CoverSize = 'small' | 'medium' | 'large';
 export type BackgroundType = 'default' | 'gradient' | 'image';
+/** 'list': el estilo lo define la lista que suena; 'song': cada canción */
+export type GenreMode = 'list' | 'song';
 export type HomeSectionId = 'spotify-playlists' | 'my-lists' | 'albums' | 'artists' | 'tracks';
 
 export interface Option<T extends string = string> {
@@ -84,6 +86,20 @@ export const GENRE_FAMILIES: GenreFamily[] = [
   { id: 'pop', label: 'Pop', keywords: ['pop'], accent: '#f472b6', colors: ['#be185d', '#4c1d95'] },
 ];
 
+/** Elección de estilo de una lista: '' = automático, 'none' = sin estilo, o el id de una familia */
+export const NO_GENRE = 'none';
+
+/** Familia que más se repite entre las canciones (cada una con sus géneros) */
+export function majorityFamily(trackGenres: string[][]): GenreFamily | undefined {
+  const counts = new Map<string, number>();
+  for (const genres of trackGenres) {
+    const family = genreFamilyOf(genres);
+    if (family) counts.set(family.id, (counts.get(family.id) ?? 0) + 1);
+  }
+  const [best] = [...counts.entries()].sort((a, b) => b[1] - a[1]);
+  return best ? GENRE_FAMILIES.find((f) => f.id === best[0]) : undefined;
+}
+
 export function genreFamilyOf(genres: string[]): GenreFamily | undefined {
   const text = genres.map((g) => g.toLowerCase());
   return GENRE_FAMILIES.find((f) => text.some((g) => f.keywords.some((k) => g.includes(k))));
@@ -100,7 +116,7 @@ export interface Settings {
   appearance: { mode: ThemeMode; accent: string; font: string; textScale: number; coverSize: CoverSize };
   background: { type: BackgroundType; colors: [string, string]; angle: number; blur: number; dim: number };
   home: { greeting: string; sections: { id: HomeSectionId; visible: boolean }[] };
-  genres: { enabled: boolean; styles: Record<string, GenreStyle> };
+  genres: { enabled: boolean; mode: GenreMode; styles: Record<string, GenreStyle> };
   catalog: { showWithSpotify: boolean };
 }
 
@@ -111,6 +127,7 @@ export const DEFAULT_SETTINGS: Settings = {
   home: { greeting: '', sections: HOME_SECTIONS.map((s) => ({ id: s.id, visible: true })) },
   genres: {
     enabled: true,
+    mode: 'list',
     styles: Object.fromEntries(GENRE_FAMILIES.map((f) => [f.id, { enabled: true, accent: f.accent, colors: [...f.colors] }])),
   },
   catalog: { showWithSpotify: false },
